@@ -1,0 +1,7 @@
+# .gitignore 內容
+*.png
+*.jpg
+*.mat
+*.asv
+train/
+test/
