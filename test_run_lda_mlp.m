@@ -4,7 +4,6 @@ addpath(genpath(pwd));  % 載入 shared/ 與 methods/ 底下所有子資料夾
 
 %% 1. 設定資料集路徑（請依本機路徑修改）
 train_folder = 'C:\Users\jylie.MSI\Documents\MATLAB\4-1 圖形識別\train';
-test_folder  = 'C:\Users\jylie.MSI\Documents\MATLAB\4-1 圖形識別\test';
 
 [X_all, Y_all, ~] = load_dataset(train_folder);
 fprintf('成功讀取訓練集：共 %d 張 (man = %d, woman = %d)\n', ...
