@@ -1,7 +1,7 @@
 function [X, Y, imgSize] = load_dataset(folder_path)
 % LOAD_DATASET 讀取指定資料夾內的人臉影像並轉為特徵矩陣與標籤
 % 輸入:
-%   folder_path - 影像資料夾路徑 (例如 '...\train' 或 '...\test')
+%   folder_path - 影像資料夾路徑 (例如 '...\train')
 % 輸出:
 %   X       - [D x N] 影像向量矩陣 (double)
 %   Y       - [1 x N] 標籤 (1 = man, 0 = woman)
@@ -13,7 +13,7 @@ function [X, Y, imgSize] = load_dataset(folder_path)
     end
 
     N = length(img_files);
-    % 自動讀取第一張影像取得尺寸，避免寫死 [640 640]
+    % 自動讀取第一張影像取得尺寸
     first_img = imread(fullfile(folder_path, img_files(1).name));
     imgSize = [size(first_img, 1), size(first_img, 2)];
     D = prod(imgSize);
