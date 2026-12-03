@@ -32,7 +32,7 @@ Gender-Recognition-Grand_Challenge/
 ### 1. 下載專案與資料集準備
 1. 將本 Repository Clone 到本機電腦：
    ```bash
-   git clone <你的GitHub倉庫網址>
+   git clone https://github.com/jyliew1912/Gender-Recognition-Grand-Challenge.git
    ```
 2. 從課程平台下載專題影像資料集，放在你本機的資料夾中。
    > ⚠️ **重要提醒**：`.gitignore` 已自動排除 `.png` 檔案
