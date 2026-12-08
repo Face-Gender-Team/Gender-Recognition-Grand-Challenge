@@ -28,20 +28,29 @@ function [predicted_labels, positive_scores, infer_time, timing] = ...
     scale_total = toc(t_scale);
 
     t_network = tic;
-    [predicted_column, score_matrix] = predict(model.network, standardized');
-    network_total = toc(t_network);
 
-    classes = model.network.ClassNames;
-    positive_column = find(classes == model.positive_class, 1);
-    if isempty(positive_column)
-        error('predict_mlp_classifier:PositiveClass', ...
-            'Positive class %g is absent from the fitted classifier.', ...
-            model.positive_class);
+    % Either SSE or cross-entropy loss can be used.
+    if isfield(model, 'loss_function') && strcmpi(model.loss_function, 'sse')
+        A1 = tanh(model.sse_net.W1 * standardized + model.sse_net.b1);
+        positive_scores = 1 ./ (1 + exp(-(model.sse_net.W2 * A1 + model.sse_net.b2)));
+        predicted_labels = double(positive_scores >= 0.5);
+        network_total = toc(t_network);
+    else
+        [predicted_column, score_matrix] = predict(model.network, standardized');
+        network_total = toc(t_network);
+
+        classes = model.network.ClassNames;
+        positive_column = find(classes == model.positive_class, 1);
+        if isempty(positive_column)
+            error('predict_mlp_classifier:PositiveClass', ...
+                'Positive class %g is absent from the fitted classifier.', ...
+                model.positive_class);
+        end
+        predicted_labels = double(predicted_column)';
+        positive_scores = score_matrix(:, positive_column)';
     end
 
     total = toc(t_total);
-    predicted_labels = double(predicted_column)';
-    positive_scores = score_matrix(:, positive_column)';
     infer_time = total / n_samples;
 
     timing.scale_total = scale_total;
