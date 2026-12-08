@@ -16,7 +16,7 @@ Gender-Recognition-Grand_Challenge/
 ├── methods/                   # 【演算法實作區】請照下方統一格式命名
 │   ├── pca_bayes/             # [組員 A] train_pca_bayes.m, predict_pca_bayes.m
 │   ├── lda_bayes/             # [組員 B] train_lda_bayes.m, predict_lda_bayes.m
-│   ├── pca_mlp/               # [組員 C] train_pca_mlp.m,   predict_pca_mlp.m
+│   ├── pca_mlp/               # [組員 C] train_pca_mlp.m,   predict_pca_mlp.m ✅
 │   └── lda_mlp/               # [組員 D] train_lda_mlp.m, predict_lda_mlp.m ✅
 │
 ├── evaluation/                # 【交叉驗證與數據評估區】
