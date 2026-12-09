@@ -17,8 +17,17 @@ function lda_model = extract_lda(X_train, Y_train)
     L = A' * A;
     L = (L + L') / 2;
     [V, Lam] = eig(L);
-    [~, order] = sort(diag(Lam), 'descend');
+    [lam_sorted, order] = sort(diag(Lam), 'descend');
     V = V(:, order);
+
+    % 有效秩檢查：過濾趨近於 0 的特徵值，避免除以零產生 NaN
+    tol = max(size(L)) * eps(max(lam_sorted));
+    valid_rank = sum(lam_sorted > tol);
+    if valid_rank == 0
+        error('extract_lda:DegenerateData', '訓練資料沒有有效的變化方向（有效秩為 0）。');
+    end
+    K_dim = min(N_train - num_classes, valid_rank);
+
     U_k = A * V(:, 1:K_dim);
     U_k = U_k ./ vecnorm(U_k);
     W_train_pca = U_k' * A;
@@ -37,7 +46,8 @@ function lda_model = extract_lda(X_train, Y_train)
     Sb = diff_means * diff_means';
 
     % 求解廣義特徵值問題 (加 1e-6 正則化確保數值穩定)
-    [V_fld, D_fld] = eig(Sb, Sw + 1e-6 * eye(size(Sw)));
+    reg_lambda = 1e-6 * (trace(Sw) / size(Sw, 1));
+    [V_fld, D_fld] = eig(Sb, Sw + reg_lambda * eye(size(Sw)));
     [~, order_fld] = sort(real(diag(D_fld)), 'descend');
     W_fld = real(V_fld(:, order_fld(1)));
     W_fld = W_fld / norm(W_fld);

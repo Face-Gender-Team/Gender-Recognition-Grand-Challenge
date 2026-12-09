@@ -18,7 +18,7 @@ function [Y_pred, scores, infer_time, timing] = predict_lda_mlp(model, X_test)
         t_total = tic;
         t_lda = tic;
         centered = X_test - lda.mean_face;
-        features = lda.W_fld' * (lda.U_k' * centered);  
+        features = lda.W_combined' * centered; 
         lda_total = toc(t_lda);                         
     end
 

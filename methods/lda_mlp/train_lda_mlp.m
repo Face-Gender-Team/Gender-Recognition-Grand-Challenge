@@ -26,9 +26,12 @@ function model = train_lda_mlp(X_train, Y_train, hidden_units, settings)
     % 2. 用 shared MLP classifier
     mlp_model = train_mlp_classifier(lda_model.W_train, Y_train, settings);
 
+    lda_model.W_combined = lda_model.U_k * lda_model.W_fld;
+    lda_model = rmfield(lda_model, {'U_k', 'W_fld', 'W_train'});
+
     % 3. 組合成 LDA+MLP 模型
     D = size(X_train, 1);
-    lda_parameter_count     = 2 * D;                     % 合併投影向量 (D) + 平均臉 (D)
+    lda_parameter_count = numel(lda_model.mean_face) + numel(lda_model.W_combined);
     scaling_parameter_count = 2 * mlp_model.feat_dim;    % mu_w (1) + sigma_w (1)
 
     model.method          = 'LDA+MLP';
