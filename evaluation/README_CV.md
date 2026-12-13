@@ -1,10 +1,10 @@
 # 5-Fold Cross Validation 使用說明
 
-`evaluation/` 負責統一執行 PCA + Bayes、LDA + Bayes、PCA + MLP、LDA + MLP 的五折交叉驗證，並自動計算評估指標及繪製 ROC 曲線。各組員只需要完成自己的 `train` 與 `predict` 函式。
+`evaluation/` 負責統一執行 PCA + Bayes、LDA + Bayes、PCA + MLP（CE/SSE）、LDA + MLP（CE/SSE）的五折交叉驗證，並自動計算評估指標及繪製 ROC 曲線。各組員只需要完成自己的 `train` 與 `predict` 函式。
 
 ## 1. 如何使用
 
-將 MATLAB 的 Current Folder 切換到專案根目錄。執行 MLP 方法需要安裝 **Statistics and Machine Learning Toolbox**（使用 `fitcnet`）。
+將 MATLAB 的 Current Folder 切換到專案根目錄。執行 CE 版本需要安裝 **Statistics and Machine Learning Toolbox**（使用 `fitcnet`）；SSE 使用原生 MATLAB 實作。
 
 在 Command Window 執行：
 
@@ -26,17 +26,21 @@ end
 |---|---|
 | PCA + Bayes | `'pca_bayes'` |
 | LDA + Bayes | `'lda_bayes'` |
-| PCA + MLP | `'pca_mlp'` |
-| LDA + MLP | `'lda_mlp'` |
+| PCA + MLP (CE) | `'pca_mlp'` |
+| LDA + MLP (CE) | `'lda_mlp'` |
+| PCA + MLP (SSE) | `'pca_mlp_sse'` |
+| LDA + MLP (SSE) | `'lda_mlp_sse'` |
 
-例如 `{'lda_mlp'}` 只執行 LDA + MLP；四種分類器均完成後，使用 `[]` 執行全部方法：
+例如 `{'lda_mlp'}` 只執行 LDA + MLP (CE)，`{'pca_mlp_sse','lda_mlp_sse'}` 只執行 SSE；使用 `[]` 執行全部六組設定：
 
 ```matlab
 [summary, results, fig] = run_project_5fold_cv( ...
     train_folder, [], 'cv_results_all', true);
 ```
 
-第三個參數為結果輸出資料夾；第四個參數控制是否繪製 ROC（`true` 為繪製）。
+第三個參數為結果輸出資料夾；第四個參數控制是否繪製 ROC（`true` 為繪製）。原本四組設定可明確傳入 `{'pca_bayes','lda_bayes','pca_mlp','lda_mlp'}`。
+
+CE 與 SSE 均使用 PCA 40 維（受有效秩限制）、MLP 隱藏層 10 units。現有 CE 使用 fitcnet / softmax / LBFGS；SSE 使用 sigmoid / Adam，因此是兩種完整訓練設定的比較，不能將差異單獨歸因於 loss。
 
 ## 2. 5-Fold 會做什麼？
 
@@ -54,7 +58,7 @@ end
 - 同一個人的兩張照片會分在同一組，避免訓練和驗證出現同一人物。
 - 固定 Seed = 42，所有方法共用相同切分。
 - 每輪重新訓練降維模型和分類器，再預測驗證影像。
-- 每種方法訓練五次，四種方法共訓練 20 次，最後彙整結果。
+- 每組設定訓練五次，全部六組共訓練 30 次，最後彙整結果。
 
 ### 評估指標
 
@@ -83,7 +87,9 @@ Accuracy 和 AUC 另外提供五輪標準差（SD）。
 | `<method>_oof.csv` | 每張驗證照片的真實標籤、預測標籤及分數 |
 | `cv_results.mat` | 完整評估紀錄 |
 
-例如查看 PCA + MLP 辨識錯誤的照片：
+輸出檔名使用 Method ID，例如 `pca_mlp_oof.csv`（CE）和 `pca_mlp_sse_oof.csv`（SSE），避免互相覆蓋。
+
+例如查看 PCA + MLP (CE) 辨識錯誤的照片：
 
 ```matlab
 t = readtable('cv_results_mlp/pca_mlp_oof.csv');
@@ -121,3 +127,13 @@ CV 會自動呼叫分類器並讀取上述資訊，不需要各組員另外實�
 - 各方法應使用一致的參數量定義及計時範圍，訓練與推論時間皆須包含相應的降維及分類流程。
 - 最終測試應在模型設定確定後，用全部 200 張訓練影像重新訓練，再評估獨立的 100 張測試影像。
 - 不同實驗建議使用不同輸出資料夾；請勿將人臉影像或逐張人物預測紀錄提交至 GitHub。
+
+## 6. 驗收測試
+
+```matlab
+addpath('evaluation');
+test_run_5fold_cv;
+test_project_5fold_cv;
+```
+
+整合測試會使用合成 PNG 測試四組 MLP 設定（CE/SSE），確認 loss 分支、特徵維度、參數量、五折輸出及分數。真實影像效能須另行執行正式五折。

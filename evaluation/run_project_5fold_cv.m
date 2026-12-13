@@ -1,7 +1,7 @@
 function [summary, results, fig] = run_project_5fold_cv(trainFolder, methodIDs, outputDir, doPlot)
 % Entry point for the team's 200-image training dataset; never loads test/.
 % run_project_5fold_cv(trainFolder, {'pca_mlp','lda_mlp'}) for development.
-% Omit methodIDs or pass [] for the final four-method evaluation.
+% Omit methodIDs or pass [] for the six-configuration evaluation.
 % outputDir='' disables file export; default is ./cv_results.
     if nargin < 2, methodIDs=[]; end
     if nargin < 3, outputDir=fullfile(pwd,'cv_results'); end
@@ -41,6 +41,7 @@ function [summary, results, fig] = run_project_5fold_cv(trainFolder, methodIDs, 
         all([results.Folds.ValPositive]==20),'Unexpected fold balance.');
     results.Filenames=filenames;
     results.ImageSize=imgSize;
+    results.MethodIDs=string({methods.ID})';
     results.FoldManifest=table(filenames,Y(:),subjectID,results.FoldID, ...
         'VariableNames',{'Filename','Label','SubjectID','Fold'});
     disp(summary);
@@ -50,7 +51,7 @@ function [summary, results, fig] = run_project_5fold_cv(trainFolder, methodIDs, 
         writetable(summary,fullfile(outputDir,'summary.csv'));
         writetable(results.FoldManifest,fullfile(outputDir,'fold_manifest.csv'));
         for i=1:numel(results.Methods)
-            key=lower(regexprep(results.Methods(i).Name,'\s*\+\s*','_'));
+            key=methods(i).ID; % Stable ID, independent of display label (CE/SSE).
             r=results.Methods(i);
             writetable(r.FoldMetrics,fullfile(outputDir,[key '_folds.csv']));
             oof=table(filenames,Y(:),subjectID,results.FoldID,r.OOFPrediction,r.OOFScore, ...
