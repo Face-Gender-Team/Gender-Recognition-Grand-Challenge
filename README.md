@@ -8,6 +8,7 @@
 Gender-Recognition-Grand-Challenge/
 ├── .gitignore                  # 已忽略 .png、.mat 等大型檔案
 ├── README.md                   # 專案說明（本文件）
+├── main_demo.m                 # 整合主程式
 │
 ├── shared/                     # 【公用模組】全組共用
 │   ├── load_dataset.m          # 統一讀取影像 → X, Y, imgSize
@@ -38,6 +39,9 @@ Gender-Recognition-Grand-Challenge/
 git clone https://github.com/Face-Gender-Team/Gender-Recognition-Grand-Challenge.git
 cd Gender-Recognition-Grand-Challenge
 ```
+從課程平台下載專題影像資料集（訓練集 200 張、測試集），放在本機資料夾。
+
+> ⚠️ `.gitignore` 已排除 `.png` 檔案，請勿將影像提交到 GitHub。
 
 ### 2. MATLAB 環境準備
 
@@ -48,70 +52,47 @@ cd Gender-Recognition-Grand-Challenge
 ```matlab
 addpath(genpath(pwd));
 ```
+### 3. 推薦執行方式（一次跑完整結果）
 
-## 📊 執行 5-Fold 交叉驗證（主要評估方式）
+直接使用組員寫好的整合主程式 `main_demo.m`：
 
-詳細說明請見 [`evaluation/README_CV.md`](evaluation/README_CV.md)。
-
-### 基本使用方式
+1. 打開 `main_demo.m`
+2. 修改路徑：
 
 ```matlab
-addpath('evaluation');
-
-% 選擇 200 張訓練影像資料夾
-train_folder = uigetdir(pwd, '選擇200張訓練影像的資料夾');
-if isequal(train_folder, 0)
-    error('未選擇資料夾');
-end
-
-% 執行指定方法（可多選）
-[summary, results, fig] = run_project_5fold_cv( ...
-    train_folder, ...
-    {'pca_bayes','lda_bayes','pca_mlp','lda_mlp'}, ...  % 方法列表
-    'cv_results', ...                                   % 結果輸出資料夾
-    true);                                              % 是否繪製 ROC
+train_folder = '你的訓練集資料夾路徑';   % 200 張訓練影像
+test_folder  = '你的測試集資料夾路徑';    % 獨立測試集（建議與訓練集分開）
+methodIDs    = {'pca_bayes','lda_bayes','pca_mlp','lda_mlp'};  % 想跑的方法
+outputDir    = 'test_results';
 ```
 
-### 可用方法列表
+3. 在 MATLAB 執行：
 
-| 方法名稱         | 參數字串          | 說明                     |
-|------------------|-------------------|--------------------------|
-| PCA + Bayes      | `'pca_bayes'`     | PCA 降維 + Bayes 分類    |
-| LDA + Bayes      | `'lda_bayes'`     | LDA 降維 + Bayes 分類    |
-| PCA + MLP (CE)   | `'pca_mlp'`       | PCA + MLP（Cross-Entropy）|
-| LDA + MLP (CE)   | `'lda_mlp'`       | LDA + MLP（Cross-Entropy）|
-| PCA + MLP (SSE)  | `'pca_mlp_sse'`   | PCA + MLP（Sum of Squared Error）|
-| LDA + MLP (SSE)  | `'lda_mlp_sse'`   | LDA + MLP（Sum of Squared Error）|
+```matlab
+main_demo
+```
 
-- 只跑部分方法：`{'lda_mlp','pca_mlp'}`
-- 跑全部六組：傳入 `[]`
+執行後會自動完成：
+- 5-Fold 交叉驗證
+- 用全部訓練資料訓練最終模型
+- 在測試集上計算 Accuracy、AUC、訓練時間、推論時間
+- 輸出 `test_summary.csv` 與 `test_roc.png`
 
-### 5-Fold 設計重點
 
-- 200 張影像分為 5 組，每組 40 張（20 男、20 女）
-- **同一個人的兩張照片一定在同一 Fold**（subject-disjoint），避免資料洩漏
-- 固定 `Seed = 42`，所有方法使用相同切分
-- 每輪使用 160 張訓練、40 張驗證，共訓練 5 次後取平均
+### 4. 只跑 5-Fold 交叉驗證（進階）
 
-### 評估指標
+若只需要交叉驗證結果，可參考 `evaluation/README_CV.md`，或直接呼叫：
 
-| 指標                  | 說明                              |
-|-----------------------|-----------------------------------|
-| Accuracy (%)          | 正確率（含 5-Fold 標準差）        |
-| AUC                   | ROC 曲線下面積（含標準差）        |
-| Feature Dimension     | 降維後特徵維度                    |
-| Number of Parameters  | 模型參數量                        |
-| Training Time (s)     | 平均每輪訓練時間                  |
-| Inference Time (ms/img)| 平均每張影像推論時間             |
+```matlab
+addpath(genpath(pwd));
+addpath('evaluation');
 
-結果會自動輸出至指定資料夾：
-
-- `summary.csv`：各方法平均結果總表
-- `roc.png`：四條（或多條）ROC 疊圖
-- `<method>_folds.csv`：每折詳細結果
-- `<method>_oof.csv`：每張驗證影像的真實標籤、預測與分數
-- `cv_results.mat`：完整紀錄
-
+train_folder = uigetdir(pwd, '選擇200張訓練影像的資料夾');
+[summary, results, fig] = run_project_5fold_cv( ...
+    train_folder, ...
+    {'pca_bayes','lda_bayes','pca_mlp','lda_mlp'}, ...
+    'cv_results', true);
+```
 
 ## 🔌 統一函式介面規範
 
